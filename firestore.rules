@@ -1,0 +1,311 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Reusable Security Primitives ===
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidOptionalDate(val) {
+      return val is string && val.size() <= 16 && val.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$');
+    }
+
+    function isValidSkinId(val) {
+      return val is string && val.size() <= 32 && val in [
+        'prismCyan',
+        'solarFlare',
+        'crimsonPulse',
+        'ultraviolet',
+        'glacierVector',
+        'neonDusk'
+      ];
+    }
+
+    function isValidDecalId(val) {
+      return val is string && val.size() <= 32 && val in [
+        'none',
+        'chevrons',
+        'twinFangs',
+        'solarCrest',
+        'prismCore',
+        'pulseWave',
+        'starlightWing'
+      ];
+    }
+
+    function isValidPackId(val) {
+      return val is string && val.size() <= 32 && val in [
+        '',
+        'starterCoins',
+        'prismChest',
+        'blazeBundle'
+      ];
+    }
+
+    function isValidPowerIdOptional(val) {
+      return val is string && val.size() <= 32 && val in [
+        '',
+        'cometVolley',
+        'aegisDome',
+        'prismBolt',
+        'chronoFreeze',
+        'singularity',
+        'solarBarrage'
+      ];
+    }
+
+    function isValidBoundedNonEmptyStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() >= 1 && listVal.size() <= maxLen && listVal[0] is string && listVal[0].size() <= 32;
+    }
+
+    function isValidBoundedStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 32));
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // === Validation Blueprints ===
+    function isValidPlayerSave(data, userId) {
+      return data.keys().hasAll([
+        'userId',
+        'unlockedMaxStage',
+        'bossRushUnlocked',
+        'bossRushBestScore',
+        'bossRushBestWave',
+        'bestScoreEver',
+        'totalBossesDefeated',
+        'dailyStreak',
+        'dailyBestScore',
+        'dailyCompletedCount',
+        'lastDailyDate',
+        'dailyBonusClaimedDate',
+        'dailyAdCoinDate',
+        'dailyAdCoinsClaimed',
+        'coins',
+        'totalCoinsEarned',
+        'totalBricksBroken',
+        'totalPrismSplits',
+        'totalFeverTriggers',
+        'maxMultiplierEver',
+        'equippedSkin',
+        'equippedDecal',
+        'unlockedSkins',
+        'unlockedPowers',
+        'equippedPowers',
+        'unlockedMedals',
+        'claimedAchievements',
+        'unlockedDecals',
+        'createdAt',
+        'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId',
+        'unlockedMaxStage',
+        'bossRushUnlocked',
+        'bossRushBestScore',
+        'bossRushBestWave',
+        'bestScoreEver',
+        'totalBossesDefeated',
+        'dailyStreak',
+        'dailyBestScore',
+        'dailyCompletedCount',
+        'lastDailyDate',
+        'dailyBonusClaimedDate',
+        'dailyAdCoinDate',
+        'dailyAdCoinsClaimed',
+        'coins',
+        'totalCoinsEarned',
+        'totalBricksBroken',
+        'totalPrismSplits',
+        'totalFeverTriggers',
+        'maxMultiplierEver',
+        'equippedSkin',
+        'equippedDecal',
+        'unlockedSkins',
+        'unlockedPowers',
+        'equippedPowers',
+        'unlockedMedals',
+        'claimedAchievements',
+        'unlockedDecals',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && data.userId == request.auth.uid
+      && data.userId == userId
+      && isValidIntRange(data.unlockedMaxStage, 1, 10000)
+      && data.bossRushUnlocked is bool
+      && isValidIntRange(data.bossRushBestScore, 0, 1000000000)
+      && isValidIntRange(data.bossRushBestWave, 0, 10000)
+      && isValidIntRange(data.bestScoreEver, 0, 1000000000)
+      && isValidIntRange(data.totalBossesDefeated, 0, 1000000)
+      && isValidIntRange(data.dailyStreak, 0, 36500)
+      && isValidIntRange(data.dailyBestScore, 0, 1000000000)
+      && isValidIntRange(data.dailyCompletedCount, 0, 36500)
+      && isValidOptionalDate(data.lastDailyDate)
+      && isValidOptionalDate(data.dailyBonusClaimedDate)
+      && isValidOptionalDate(data.dailyAdCoinDate)
+      && isValidIntRange(data.dailyAdCoinsClaimed, 0, 100)
+      && isValidIntRange(data.coins, 0, 1000000000)
+      && isValidIntRange(data.totalCoinsEarned, 0, 1000000000)
+      && isValidIntRange(data.totalBricksBroken, 0, 1000000000)
+      && isValidIntRange(data.totalPrismSplits, 0, 1000000000)
+      && isValidIntRange(data.totalFeverTriggers, 0, 1000000000)
+      && isValidIntRange(data.maxMultiplierEver, 1, 100)
+      && isValidSkinId(data.equippedSkin)
+      && isValidDecalId(data.equippedDecal)
+      && isValidBoundedNonEmptyStringList(data.unlockedSkins, 16)
+      && isValidBoundedStringList(data.unlockedPowers, 16)
+      && isValidBoundedStringList(data.equippedPowers, 3)
+      && isValidBoundedStringList(data.unlockedMedals, 32)
+      && isValidBoundedStringList(data.claimedAchievements, 32)
+      && isValidBoundedNonEmptyStringList(data.unlockedDecals, 16)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isSyncProgressionAction() {
+      return incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'unlockedMaxStage',
+          'bossRushUnlocked',
+          'bossRushBestScore',
+          'bossRushBestWave',
+          'bestScoreEver',
+          'totalBossesDefeated',
+          'dailyStreak',
+          'dailyBestScore',
+          'dailyCompletedCount',
+          'lastDailyDate',
+          'dailyBonusClaimedDate',
+          'dailyAdCoinDate',
+          'dailyAdCoinsClaimed',
+          'coins',
+          'totalCoinsEarned',
+          'totalBricksBroken',
+          'totalPrismSplits',
+          'totalFeverTriggers',
+          'maxMultiplierEver',
+          'equippedSkin',
+          'equippedDecal',
+          'unlockedSkins',
+          'unlockedPowers',
+          'equippedPowers',
+          'unlockedMedals',
+          'claimedAchievements',
+          'unlockedDecals',
+          'updatedAt'
+        ]);
+    }
+
+    function isValidPaymentReceipt(data, userId, receiptId) {
+      return data.keys().hasAll([
+        'orderId',
+        'ownerId',
+        'kind',
+        'packId',
+        'coins',
+        'bonusPowerId',
+        'amount',
+        'currency',
+        'status',
+        'createdAt'
+      ]) && data.keys().hasOnly([
+        'orderId',
+        'ownerId',
+        'kind',
+        'packId',
+        'coins',
+        'bonusPowerId',
+        'amount',
+        'currency',
+        'status',
+        'createdAt'
+      ])
+      && isValidId(data.orderId)
+      && data.orderId == receiptId
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && data.kind is string
+      && data.kind.size() <= 16
+      && data.kind in ['pack', 'tip']
+      && isValidPackId(data.packId)
+      && isValidIntRange(data.coins, 0, 100000)
+      && isValidPowerIdOptional(data.bonusPowerId)
+      && data.amount is number
+      && data.amount >= 0
+      && data.amount <= 10000000
+      && data.currency is string
+      && data.currency.size() >= 3
+      && data.currency.size() <= 8
+      && data.currency.matches('^[A-Z]{3}$')
+      && data.status is string
+      && data.status.size() <= 16
+      && data.status == 'claimed'
+      && data.createdAt is timestamp;
+    }
+
+    // === Private Player Save Document (No PII, Owner-Only) ===
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidPlayerSave(incoming(), userId)
+        && isSyncProgressionAction();
+      allow delete: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+
+      // === Immutable Payment & Collaboration Receipts ===
+      match /receipts/{receiptId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(receiptId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(receiptId)
+          && isValidPaymentReceipt(incoming(), userId, receiptId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.userId == request.auth.uid;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

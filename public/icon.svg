@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#060A14" />
+  <rect x="32" y="32" width="448" height="448" rx="96" fill="#0B1221" stroke="#1E3156" stroke-width="6" />
+  <defs>
+    <linearGradient id="prismFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="55%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#FBBF24" />
+    </linearGradient>
+    <linearGradient id="paddleFill" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="20%" stop-color="#22D3EE" />
+      <stop offset="80%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#FBBF24" />
+    </linearGradient>
+  </defs>
+  <!-- Top prism diamond -->
+  <polygon points="256,104 372,220 256,316 140,220" fill="#0F2042" stroke="url(#prismFill)" stroke-width="14" stroke-linejoin="round" />
+  <polygon points="256,126 344,218 256,288 168,218" fill="url(#prismFill)" opacity="0.28" />
+  <line x1="256" y1="104" x2="256" y2="316" stroke="#8CF0FF" stroke-width="5" opacity="0.8" />
+  <line x1="140" y1="220" x2="372" y2="220" stroke="#FDE68A" stroke-width="4" opacity="0.7" />
+  <!-- Bright arcade ball -->
+  <circle cx="256" cy="340" r="18" fill="#FDE68A" />
+  <!-- Sleek paddle -->
+  <rect x="132" y="388" width="248" height="32" rx="16" fill="#060A14" stroke="url(#paddleFill)" stroke-width="10" />
+</svg>

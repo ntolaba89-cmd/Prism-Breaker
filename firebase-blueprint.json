@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Cloud backup of a single player's Prism Breaker progression, unlocked cosmetics, active powers, and best scores. Stores no PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player owning this save document.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "unlockedMaxStage": {
+          "type": "integer",
+          "description": "Highest stage unlocked in Endless mode (>= 1)."
+        },
+        "bossRushUnlocked": {
+          "type": "boolean",
+          "description": "Whether Boss Rush mode is unlocked."
+        },
+        "bossRushBestScore": {
+          "type": "integer",
+          "description": "Best score achieved in Boss Rush."
+        },
+        "bossRushBestWave": {
+          "type": "integer",
+          "description": "Highest wave reached in Boss Rush."
+        },
+        "bestScoreEver": {
+          "type": "integer",
+          "description": "Highest score recorded across modes."
+        },
+        "totalBossesDefeated": {
+          "type": "integer",
+          "description": "Lifetime bosses defeated."
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Current Daily Run streak in days."
+        },
+        "dailyBestScore": {
+          "type": "integer",
+          "description": "Best Daily Run score."
+        },
+        "dailyCompletedCount": {
+          "type": "integer",
+          "description": "Total completed daily runs."
+        },
+        "lastDailyDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD of the most recent daily run, or empty string.",
+          "maxLength": 16,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+        },
+        "dailyBonusClaimedDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD of the last claimed daily bonus, or empty string.",
+          "maxLength": 16,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+        },
+        "dailyAdCoinDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD of the last rewarded-ad coin claim, or empty string.",
+          "maxLength": 16,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+        },
+        "dailyAdCoinsClaimed": {
+          "type": "integer",
+          "description": "Rewarded-ad coin claims used today."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current spendable coin balance."
+        },
+        "totalCoinsEarned": {
+          "type": "integer",
+          "description": "Lifetime coins earned."
+        },
+        "totalBricksBroken": {
+          "type": "integer",
+          "description": "Lifetime bricks broken."
+        },
+        "totalPrismSplits": {
+          "type": "integer",
+          "description": "Lifetime prism splits triggered."
+        },
+        "totalFeverTriggers": {
+          "type": "integer",
+          "description": "Lifetime fever overdrive activations."
+        },
+        "maxMultiplierEver": {
+          "type": "integer",
+          "description": "Peak combo multiplier achieved."
+        },
+        "equippedSkin": {
+          "type": "string",
+          "enum": [
+            "prismCyan",
+            "solarFlare",
+            "crimsonPulse",
+            "ultraviolet",
+            "glacierVector",
+            "neonDusk"
+          ],
+          "maxLength": 32
+        },
+        "equippedDecal": {
+          "type": "string",
+          "enum": [
+            "none",
+            "chevrons",
+            "twinFangs",
+            "solarCrest",
+            "prismCore",
+            "pulseWave",
+            "starlightWing"
+          ],
+          "maxLength": 32
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "Bounded list of unlocked skin IDs (1..16)."
+        },
+        "unlockedPowers": {
+          "type": "array",
+          "description": "Bounded list of unlocked active power IDs (0..16)."
+        },
+        "equippedPowers": {
+          "type": "array",
+          "description": "Bounded list of equipped active power IDs (0..3)."
+        },
+        "unlockedMedals": {
+          "type": "array",
+          "description": "Bounded list of unlocked medal IDs (0..32)."
+        },
+        "claimedAchievements": {
+          "type": "array",
+          "description": "Bounded list of claimed achievement IDs (0..32)."
+        },
+        "unlockedDecals": {
+          "type": "array",
+          "description": "Bounded list of unlocked paddle decal IDs (1..16)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every save."
+        }
+      },
+      "required": [
+        "userId",
+        "unlockedMaxStage",
+        "bossRushUnlocked",
+        "bossRushBestScore",
+        "bossRushBestWave",
+        "bestScoreEver",
+        "totalBossesDefeated",
+        "dailyStreak",
+        "dailyBestScore",
+        "dailyCompletedCount",
+        "lastDailyDate",
+        "dailyBonusClaimedDate",
+        "dailyAdCoinDate",
+        "dailyAdCoinsClaimed",
+        "coins",
+        "totalCoinsEarned",
+        "totalBricksBroken",
+        "totalPrismSplits",
+        "totalFeverTriggers",
+        "maxMultiplierEver",
+        "equippedSkin",
+        "equippedDecal",
+        "unlockedSkins",
+        "unlockedPowers",
+        "equippedPowers",
+        "unlockedMedals",
+        "claimedAchievements",
+        "unlockedDecals",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "Immutable player receipt saved after a Mercado Pago pack purchase or collaboration is approved and claimed on the backend.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Order ID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["pack", "tip"],
+          "maxLength": 16
+        },
+        "packId": {
+          "type": "string",
+          "enum": ["", "starterCoins", "prismChest", "blazeBundle"],
+          "maxLength": 32
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Coins credited by the order."
+        },
+        "bonusPowerId": {
+          "type": "string",
+          "enum": [
+            "",
+            "cometVolley",
+            "aegisDome",
+            "prismBolt",
+            "chronoFreeze",
+            "singularity",
+            "solarBarrage"
+          ],
+          "maxLength": 32
+        },
+        "amount": {
+          "type": "number",
+          "description": "Monetary amount paid in the order currency."
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8,
+          "pattern": "^[A-Z]{3}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["claimed"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when receipt was recorded."
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerId",
+        "kind",
+        "packId",
+        "coins",
+        "bonusPowerId",
+        "amount",
+        "currency",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerSave" },
+      "description": "Private player progression save document keyed by Firebase Auth UID. Owner-only read/write, no PII, no listing."
+    },
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/PaymentReceipt" },
+      "description": "Immutable claimed Mercado Pago purchase and collaboration receipts scoped to the owning player."
+    }
+  }
+}
